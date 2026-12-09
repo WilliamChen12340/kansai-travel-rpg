@@ -1,0 +1,7 @@
+name = "kansai-travel-gemini-proxy"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash"
+ALLOWED_ORIGIN = "https://williamchen12340.github.io,http://localhost:5173"

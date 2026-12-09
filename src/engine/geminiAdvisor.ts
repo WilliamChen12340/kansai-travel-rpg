@@ -59,7 +59,8 @@ export function loadGeminiConfig(storage: StorageLike | null = getDefaultStorage
     return {
       apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey.trim() : '',
       model: typeof parsed.model === 'string' && parsed.model.trim() ? parsed.model.trim() : DEFAULT_GEMINI_MODEL,
-      proxyUrl: typeof parsed.proxyUrl === 'string' ? parsed.proxyUrl.trim() : envProxy,
+      proxyUrl:
+        typeof parsed.proxyUrl === 'string' && parsed.proxyUrl.trim() ? parsed.proxyUrl.trim() : envProxy,
     };
   } catch {
     return fallback;
