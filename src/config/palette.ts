@@ -1,8 +1,8 @@
 import type { TimePeriod } from '../types/game';
 
 /**
- * Pokémon Crystal (GBC) inspired color palette.
- * High-contrast, crisp 4-step shading with signature Crystal ice-blue accents.
+ * Retro 8-bit handheld inspired color palette.
+ * High-contrast, crisp 4-step shading with ice-blue UI accents.
  */
 export const PALETTE = {
   // Core UI & Crystal accents

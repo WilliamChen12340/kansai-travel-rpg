@@ -2,7 +2,7 @@
   "name": "kansai-crystal-rpg",
   "version": "1.0.0",
   "private": true,
-  "description": "京阪旅遊 RPG 網頁遊戲 — 致敬《寶可夢 水晶版》GBC 像素風格",
+  "description": "Kyoto-Osaka retro 8-bit pixel-art travel RPG web game (Vite + TypeScript + Canvas 2D)",
   "type": "module",
   "scripts": {
     "dev": "vite",

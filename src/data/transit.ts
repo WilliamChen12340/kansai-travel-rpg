@@ -3,7 +3,7 @@ import type { DistrictId, TransitRoute } from '../types/game';
 export const KANSAI_PASS_PRICE = 3500;
 
 export const TRANSIT_ROUTES: TransitRoute[] = [
-  // JR 新快速 (Kyoto <-> Osaka express)
+  // JR Special Rapid (Kyoto <-> Osaka express)
   {
     id: 'jr_kyoto_to_umeda',
     lineId: 'jr_special_rapid',
@@ -31,7 +31,7 @@ export const TRANSIT_ROUTES: TransitRoute[] = [
     description: '從大阪駅疾馳返回京都車站，省時又舒適。',
   },
 
-  // 京都市巴士 (Kyoto local network)
+  // Kyoto City Bus (Kyoto local network)
   {
     id: 'bus_kyoto_to_kiyomizu',
     lineId: 'kyoto_bus',
@@ -111,7 +111,7 @@ export const TRANSIT_ROUTES: TransitRoute[] = [
     description: '從鴨川伏見前往清水寺與二年坂。周遊券免費。',
   },
 
-  // 京阪本線 (Scenic Kyoto <-> Osaka castle / Yodoyabashi)
+  // Keihan Main Line (Scenic Kyoto <-> Osaka Castle / Yodoyabashi)
   {
     id: 'keihan_fushimi_to_osakacastle',
     lineId: 'keihan_main',
@@ -152,7 +152,7 @@ export const TRANSIT_ROUTES: TransitRoute[] = [
     description: '從清水五條站搭京阪轉往梅田。持周遊券免費搭乘。',
   },
 
-  // 大阪 Metro (Osaka city loop)
+  // Osaka Metro (Osaka city loop)
   {
     id: 'metro_umeda_to_dotonbori',
     lineId: 'osaka_metro',

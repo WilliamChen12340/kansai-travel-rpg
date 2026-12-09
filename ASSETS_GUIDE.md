@@ -1,12 +1,12 @@
-# 素材替換指南（ASSETS_GUIDE.md）
+# Asset Replacement Guide (`ASSETS_GUIDE.md`)
 
-本專案開箱即用，預設採用程式繪製的簡約 GBC 水晶版像素佔位圖（16×16px），但底層引擎直接內建 **Tiled JSON（`.json`）地圖載入器** 與 **Aseprite Sprite Sheet（`JSON + PNG`）精靈載入器**。
+This project runs out of the box using programmatic 16×16 pixel placeholder art, while its engine natively supports **Tiled JSON (`.json`) maps** and **Aseprite Sprite Sheets (`JSON + PNG`)**.
 
-只要將匯出的檔案放入 `public/assets/` 對應目錄，無需修改任何程式碼即可無縫熱替換美術素材！
+Drop exported files into the corresponding `public/assets/` folders to replace placeholder art seamlessly with zero code changes.
 
 ---
 
-## 目錄結構
+## Directory Layout
 
 ```text
 public/
@@ -29,80 +29,80 @@ public/
         └── hotel_clerk.json + hotel_clerk.png
 ```
 
-> 若某個檔案不存在，載入器會自動降級回內建的程式繪製像素圖，因此你可以逐張地圖、逐個角色分批替換。
+> If a file is missing, the loader automatically falls back to the built-in procedural pixel art. You can replace maps and sprites incrementally.
 
 ---
 
-## 一、Tiled JSON 地圖替換規範（`public/assets/maps/<districtId>.json`）
+## 1. Tiled JSON Maps (`public/assets/maps/<districtId>.json`)
 
-### 1. 地圖基本設定
-- **Orientation**：`Orthogonal`（正交）
-- **Tile Width / Height**：`16 × 16` px
-- **建議地圖尺寸**：`18 × 12` 格（基準視窗為 `240 × 160` = `15 × 10` 格，相機會平滑跟隨主角）
-- **匯出格式**：Tiled JSON（`.json`），圖層格式選 `CSV`（`data` 為數字陣列）
+### Map Settings
+- **Orientation**: `Orthogonal`
+- **Tile Width / Height**: `16 × 16` px
+- **Recommended Map Size**: `18 × 12` tiles (viewport is `240 × 160` = `15 × 10` tiles with smooth camera tracking)
+- **Export Format**: Tiled JSON (`.json`) with `CSV` layer format (numeric `data` array)
 
-### 2. 圖層命名規範
-| 圖層名稱 | 類型 | 說明 |
+### Layer Naming Conventions
+| Layer Name | Type | Description |
 | :--- | :--- | :--- |
-| `ground` | Tile Layer | 地面層（石板路、草地、河川、車站地板、木板、榻榻米） |
-| `decor` | Tile Layer | 裝飾／建築層（鳥居、櫻花、松樹、燈籠、招牌、町家牆等；`0` 代表空白） |
-| `collision` | Tile Layer | 碰撞遮罩（任何 `GID > 0` 視為不可通行，`0` 為可通行） |
-| `entities`（或 `npcs` / `events`） | Object Layer | 放置 NPC 與事件點位 |
+| `ground` | Tile Layer | Base terrain (stone path, grass, water, station floor, wood floor, tatami) |
+| `decor` | Tile Layer | Props and architecture (torii gates, trees, lanterns, signs, machiya walls; `0` = empty) |
+| `collision` | Tile Layer | Collision mask (any `GID > 0` is blocked; `0` is walkable) |
+| `entities` (or `npcs` / `events`) | Object Layer | NPCs and interactive event triggers |
 
-### 3. 地圖與物件自訂屬性（Custom Properties）
-- **地圖層級 Properties**：
-  - `spawnX` (`int`)：玩家進入此區的出生格 X
-  - `spawnY` (`int`)：玩家進入此區的出生格 Y
-- **Object（NPC / 事件）Properties**：
-  - `sprite` (`string`)：`player` / `station_staff` / `shrine_maiden` / `maiko` / `chef` / `guide` / `cat` / `hotel_clerk`
-  - `facing` (`string`)：`down` / `up` / `left` / `right`
-  - `eventId` (`string`)：對應事件 ID（如 `open_transit`、`pass_counter`、`hotel_rest`、`goshuin_kiyomizu`、`eat_dotonbori_takoyaki` 等）
-  - `activePeriods` (`string`，選填)：限定出現時段，以逗號分隔，例如 `dusk, night` 或 `dawn, day`
+### Custom Properties
+- **Map Properties**:
+  - `spawnX` (`int`): Player spawn tile X
+  - `spawnY` (`int`): Player spawn tile Y
+- **Object (NPC / Event) Properties**:
+  - `sprite` (`string`): `player` | `station_staff` | `shrine_maiden` | `maiko` | `chef` | `guide` | `cat` | `hotel_clerk`
+  - `facing` (`string`): `down` | `up` | `left` | `right`
+  - `eventId` (`string`): Event identifier (e.g., `open_transit`, `pass_counter`, `hotel_rest`, `goshuin_kiyomizu`, `eat_dotonbori_takoyaki`)
+  - `activePeriods` (`string`, optional): Comma-separated active periods, e.g. `dusk, night` or `dawn, day`
 
-### 4. 內建 Tile GID 對照表（`src/types/game.ts`）
-| GID | 名稱 | 用途 | GID | 名稱 | 用途 |
+### Built-in Tile GID Reference (`src/types/game.ts`)
+| GID | Constant | Description | GID | Constant | Description |
 | :-: | :--- | :--- | :-: | :--- | :--- |
-| 1 | `STONE_PATH` | 石板路 | 13 | `SHOP_COUNTER` | 售票／商店櫃檯 |
-| 2 | `GRASS` | 草地 | 14 | `RAIL_TRACK` | 鐵軌 |
-| 3 | `WATER` | 水面（帶波紋動畫） | 15 | `TICKET_GATE` | 驗票閘門 |
-| 4 | `WOOD_FLOOR` | 木地板 | 16 | `SIGNPOST` | 告示牌 |
-| 5 | `STATION_FLOOR` | 車站地板 | 17 | `CASTLE_WALL` | 大阪城石垣 |
-| 6 | `WALL_DARK` | 深色圍牆 | 18 | `NEON_SIGN` | 道頓堀霓虹燈 |
-| 7 | `WALL_MACHIYA` | 京都町家格子窗 | 19 | `BRIDGE_WOOD` | 朱紅欄杆木橋 |
-| 8 | `ROOF_TILE` | 瓦片屋頂 | 20 | `HOTEL_SIGN` | 旅館 H 招牌 |
-| 9 | `TORII` | 朱紅鳥居（可從下方走過） | 21 | `SHRINE_ALTAR` | 神社賽錢箱／神壇 |
-| 10 | `TREE_SAKURA` | 櫻花樹 | 22 | `TOWER_BASE` | 通天閣塔基 |
-| 11 | `TREE_PINE` | 松樹 | 23 | `BENCH` | 休憩長椅 |
-| 12 | `LANTERN` | 石燈籠（黃昏／夜晚自動點亮） | 24 | `TATAMI` | 榻榻米 |
+| 1 | `STONE_PATH` | Stone pavement | 13 | `SHOP_COUNTER` | Ticket / shop counter |
+| 2 | `GRASS` | Grass | 14 | `RAIL_TRACK` | Railway track |
+| 3 | `WATER` | Animated water | 15 | `TICKET_GATE` | Station ticket gate |
+| 4 | `WOOD_FLOOR` | Wooden deck/floor | 16 | `SIGNPOST` | Signpost |
+| 5 | `STATION_FLOOR` | Station concourse tile | 17 | `CASTLE_WALL` | Castle stone wall |
+| 6 | `WALL_DARK` | Dark perimeter wall | 18 | `NEON_SIGN` | Blinking neon sign |
+| 7 | `WALL_MACHIYA` | Kyoto machiya lattice wall | 19 | `BRIDGE_WOOD` | Wooden bridge with red rails |
+| 8 | `ROOF_TILE` | Traditional roof tile | 20 | `HOTEL_SIGN` | Hotel sign |
+| 9 | `TORII` | Vermilion torii gate (overhead) | 21 | `SHRINE_ALTAR` | Shrine altar |
+| 10 | `TREE_SAKURA` | Cherry blossom tree | 22 | `TOWER_BASE` | Observation tower base |
+| 11 | `TREE_PINE` | Pine tree | 23 | `BENCH` | Park bench |
+| 12 | `LANTERN` | Stone lantern (glows at dusk/night) | 24 | `TATAMI` | Tatami mat |
 
 ---
 
-## 二、Aseprite Sprite Sheet 替換規範（`public/assets/sprites/<spriteId>.json` + `.png`）
+## 2. Aseprite Sprite Sheets (`public/assets/sprites/<spriteId>.json` + `.png`)
 
-### 1. Aseprite 匯出設定（`File -> Export Sprite Sheet`）
-- **Layout**：Horizontal Strip 或 Packed 皆可
-- **Frame Size**：單格 `16 × 16` px
-- **Output File**：勾選 `PNG` 與 `JSON Data`（`Hash` 或 `Array` 格式皆支援）
-- **JSON Meta**：務必勾選 **Tags**（產生 `meta.frameTags`）
+### Export Settings (`File -> Export Sprite Sheet`)
+- **Layout**: Horizontal Strip or Packed
+- **Frame Size**: `16 × 16` px per frame
+- **Output File**: Enable both `PNG` and `JSON Data` (both `Hash` and `Array` formats are supported)
+- **JSON Meta**: Enable **Tags** (`meta.frameTags`)
 
-### 2. Frame Tags 命名規範
-載入器（`src/assets/asepriteLoader.ts`）會依序搜尋以下 tag 名稱：
-- 行走動畫：`walk_down`、`walk_up`、`walk_left`、`walk_right`
-- 待機畫面：`idle_down`、`idle_up`、`idle_left`、`idle_right`（若未設定，會自動取對應 `walk_*` 的第 1 幀）
+### Frame Tag Conventions
+The sprite loader (`src/assets/asepriteLoader.ts`) resolves tags in this order:
+- Walking animations: `walk_down`, `walk_up`, `walk_left`, `walk_right`
+- Idle frames: `idle_down`, `idle_up`, `idle_left`, `idle_right` (falls back to the first frame of `walk_*` if omitted)
 
-> 若未設定任何 Tag，系統亦會相容標準 8 幀水平排列：`[down_0, down_1, up_0, up_1, left_0, left_1, right_0, right_1]`。
+> If no tags are defined, the loader also supports a standard 8-frame strip order: `[down_0, down_1, up_0, up_1, left_0, left_1, right_0, right_1]`.
 
 ---
 
-## 三、GBC 水晶版色盤參考（`src/config/palette.ts`）
+## 3. Color Palette Reference (`src/config/palette.ts`)
 
-建議在 Aseprite 中匯入以下核心色碼以保持《寶可夢 水晶版》視覺一致性：
+Use these core hex colors in Aseprite to maintain consistent retro handheld contrast:
 
-- **UI 奶油白**：`#f8f8f0`
-- **水晶亮藍 / 中藍 / 深藍**：`#98e0f8` / `#48a8d8` / `#184878`
-- **邊框深靛藍**：`#182030`
-- **鳥居朱紅**：`#f86848` / `#d83020` / `#881810`
-- **抹茶草綠**：`#88c868` / `#489848` / `#286030`
-- **金瓦／燈火黃**：`#f8e068` / `#d8a820`
-- **櫻花粉**：`#f8c8d8` / `#e888a8`
-- **道頓堀霓虹**：`#f85898`（粉）/ `#48f0e8`（青）
+- **UI Cream Fill**: `#f8f8f0`
+- **Crystal Blue (Light / Mid / Deep)**: `#98e0f8` / `#48a8d8` / `#184878`
+- **Dark Border Ink**: `#182030`
+- **Vermilion (Light / Mid / Dark)**: `#f86848` / `#d83020` / `#881810`
+- **Grass Green (Light / Mid / Dark)**: `#88c868` / `#489848` / `#286030`
+- **Gold / Lantern Glow**: `#f8e068` / `#d8a820`
+- **Sakura Pink**: `#f8c8d8` / `#e888a8`
+- **Neon Accents**: `#f85898` (pink) / `#48f0e8` (cyan)
