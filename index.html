@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>關西旅紀行 — 京阪旅遊 RPG | Kansai Travel RPG</title>
+    <script type="module" crossorigin src="./assets/index-CAaEUGff.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BK0CUkwO.css">
+  </head>
+  <body>
+    <div id="app">
+      <main class="gbc-shell" aria-label="Kansai Travel RPG">
+        <div class="gbc-bezel">
+          <div class="gbc-bezel-header">
+            <span class="power-led" aria-hidden="true"></span>
+            <span class="power-label">BATTERY</span>
+            <span class="bezel-brand">KANSAI <em>TRAVEL</em> COLOR</span>
+          </div>
+          <div class="screen-frame">
+            <canvas
+              id="game-canvas"
+              width="240"
+              height="160"
+              aria-label="遊戲畫面"
+            ></canvas>
+          </div>
+          <div class="bezel-footer">
+            <span>京都 KYOTO ✦ 大阪 OSAKA</span>
+            <span class="resolution-tag">240×160 GBC</span>
+          </div>
+        </div>
+
+        <section class="gbc-controls" aria-label="虛擬控制器">
+          <div class="dpad" role="group" aria-label="方向鍵">
+            <button type="button" class="dpad-btn dpad-up" data-btn="up" aria-label="上">▲</button>
+            <button type="button" class="dpad-btn dpad-left" data-btn="left" aria-label="左">◀</button>
+            <span class="dpad-center" aria-hidden="true"></span>
+            <button type="button" class="dpad-btn dpad-right" data-btn="right" aria-label="右">▶</button>
+            <button type="button" class="dpad-btn dpad-down" data-btn="down" aria-label="下">▼</button>
+          </div>
+
+          <div class="ab-cluster" role="group" aria-label="A B 動作鍵">
+            <div class="ab-btn-wrap ab-b-wrap">
+              <button type="button" class="round-btn btn-b" data-btn="b" aria-label="B 取消">B</button>
+              <span class="btn-caption">返回</span>
+            </div>
+            <div class="ab-btn-wrap ab-a-wrap">
+              <button type="button" class="round-btn btn-a" data-btn="a" aria-label="A 確認">A</button>
+              <span class="btn-caption">確認</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="gbc-meta-controls" aria-label="系統按鍵">
+          <button type="button" class="pill-btn" data-btn="start" aria-label="START 選單">START 選單</button>
+          <button type="button" class="pill-btn pill-accent" id="btn-advisor" aria-label="AI 導遊建議">🧭 AI 導遊</button>
+          <button type="button" class="pill-btn pill-accent" id="btn-export" aria-label="匯出行程表">📋 匯出行程表</button>
+          <button type="button" class="pill-btn" id="btn-gemini-settings" aria-label="Gemini API 設定">⚙️ Gemini</button>
+          <button type="button" class="pill-btn" id="btn-mute" aria-label="音效開關">🔊 音效</button>
+        </section>
+
+        <footer class="keyboard-hint">
+          <span>鍵盤：方向鍵 / WASD 移動</span>
+          <span>Z / Enter / Space：A</span>
+          <span>X / Esc：B</span>
+          <span>M / Shift：START</span>
+        </footer>
+      </main>
+    </div>
+
+    <div id="itinerary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="modal-title">📋 京阪 3 天 2 夜實戰行程表</h2>
+          <button type="button" class="modal-close" id="btn-close-modal" aria-label="關閉">✕</button>
+        </div>
+        <textarea id="itinerary-output" class="modal-textarea" readonly></textarea>
+        <div class="modal-actions">
+          <button type="button" class="pill-btn pill-accent" id="btn-copy-itinerary">📄 一鍵複製</button>
+          <button type="button" class="pill-btn" id="btn-download-itinerary">⬇️ 下載 .md</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gemini-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gemini-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="gemini-modal-title">✦ Gemini API 設定</h2>
+          <button type="button" class="modal-close" id="btn-close-gemini" aria-label="關閉">✕</button>
+        </div>
+        <p class="modal-note">
+          輸入你自己的 Google AI Studio Gemini API Key（僅儲存在本機瀏覽器 <code>localStorage</code>，不會上傳至任何第三方伺服器），即可啟用即時動態 AI 導遊！未填寫時會自動使用內建本地規則模式。
+        </p>
+        <label class="modal-field">
+          <span>Gemini API Key</span>
+          <input type="password" id="gemini-api-key" class="modal-input" placeholder="AIza..." autocomplete="off" />
+        </label>
+        <label class="modal-field">
+          <span>模型（Model）</span>
+          <select id="gemini-model" class="modal-input">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（推薦・快速）</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          </select>
+        </label>
+        <label class="modal-field">
+          <span>自訂 Proxy URL（選填，進階公開部署用）</span>
+          <input type="url" id="gemini-proxy-url" class="modal-input" placeholder="https://your-worker.workers.dev/gemini" autocomplete="off" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="pill-btn" id="btn-clear-gemini">清除設定</button>
+          <button type="button" class="pill-btn pill-accent" id="btn-save-gemini">💾 儲存並啟用</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
