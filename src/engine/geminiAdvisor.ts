@@ -12,7 +12,7 @@ import {
 import type { StorageLike } from './save';
 
 export const GEMINI_CONFIG_STORAGE_KEY = 'kansai_travel_gemini_config_v1';
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export interface GeminiConfig {
   apiKey: string;
