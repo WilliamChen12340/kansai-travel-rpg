@@ -1,12 +1,12 @@
 import './style.css';
-import { KansaiCrystalGame } from './engine/game';
+import { KansaiTravelGame } from './engine/game';
 
 const canvas = document.getElementById('game-canvas') as HTMLCanvasElement | null;
 if (!canvas) {
   throw new Error('Missing #game-canvas element');
 }
 
-const game = new KansaiCrystalGame(canvas);
+const game = new KansaiTravelGame(canvas);
 game.start();
 
 const muteBtn = document.getElementById('btn-mute');

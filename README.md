@@ -1,4 +1,4 @@
-# Kansai Crystal RPG (`kansai-crystal-rpg`)
+# Kansai Travel RPG (`kansai-travel-rpg`)
 
 A retro 8-bit handheld-style Kyoto & Osaka 3-day, 2-night travel simulation RPG web game built with **Vite + TypeScript + HTML5 Canvas 2D + Vitest**.
 

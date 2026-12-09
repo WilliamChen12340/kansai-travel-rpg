@@ -1,7 +1,7 @@
 import { SAVE_VERSION } from './state';
 import type { GameState } from '../types/game';
 
-export const SAVE_STORAGE_KEY = 'kansai_crystal_rpg_save_v1';
+export const SAVE_STORAGE_KEY = 'kansai_travel_rpg_save_v1';
 
 export interface StorageLike {
   getItem(key: string): string | null;

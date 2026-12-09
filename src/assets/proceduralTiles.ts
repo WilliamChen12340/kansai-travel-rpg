@@ -2,7 +2,7 @@ import { PALETTE } from '../config/palette';
 import { TILE } from '../types/game';
 
 /**
- * Draws a single 16x16 GBC Crystal style procedural tile at (px, py).
+ * Draws a single 16x16 retro handheld style procedural tile at (px, py).
  * Designed as an out-of-the-box visual tileset that maps 1:1 to Tiled GIDs.
  */
 export function drawProceduralTile(
@@ -181,9 +181,9 @@ export function drawProceduralTile(
     }
 
     case TILE.SHOP_COUNTER: {
-      ctx.fillStyle = PALETTE.crystalDeep;
+      ctx.fillStyle = PALETTE.accentDeep;
       ctx.fillRect(px, py + 2, 16, 14);
-      ctx.fillStyle = PALETTE.crystalMid;
+      ctx.fillStyle = PALETTE.accentMid;
       ctx.fillRect(px + 1, py + 3, 14, 5);
       ctx.fillStyle = PALETTE.bgCream;
       ctx.fillRect(px + 2, py + 9, 12, 5);
@@ -199,17 +199,17 @@ export function drawProceduralTile(
       for (let x = 1; x < 16; x += 4) {
         ctx.fillRect(px + x, py + 2, 2, 12);
       }
-      ctx.fillStyle = PALETTE.crystalLight;
+      ctx.fillStyle = PALETTE.accentLight;
       ctx.fillRect(px, py + 4, 16, 2);
       ctx.fillRect(px, py + 10, 16, 2);
       break;
     }
 
     case TILE.TICKET_GATE: {
-      ctx.fillStyle = PALETTE.crystalDeep;
+      ctx.fillStyle = PALETTE.accentDeep;
       ctx.fillRect(px + 1, py + 2, 3, 12);
       ctx.fillRect(px + 12, py + 2, 3, 12);
-      ctx.fillStyle = PALETTE.crystalLight;
+      ctx.fillStyle = PALETTE.accentLight;
       ctx.fillRect(px + 2, py + 3, 1, 4);
       ctx.fillRect(px + 13, py + 3, 1, 4);
       ctx.fillStyle = '#48d878';
@@ -272,7 +272,7 @@ export function drawProceduralTile(
     }
 
     case TILE.HOTEL_SIGN: {
-      ctx.fillStyle = PALETTE.crystalDeep;
+      ctx.fillStyle = PALETTE.accentDeep;
       ctx.fillRect(px + 1, py + 1, 14, 14);
       ctx.fillStyle = PALETTE.bgCream;
       ctx.fillRect(px + 2, py + 2, 12, 12);
@@ -299,7 +299,7 @@ export function drawProceduralTile(
     case TILE.TOWER_BASE: {
       ctx.fillStyle = PALETTE.roofDark;
       ctx.fillRect(px, py, 16, 16);
-      ctx.fillStyle = PALETTE.crystalLight;
+      ctx.fillStyle = PALETTE.accentLight;
       ctx.fillRect(px + 4, py + 1, 8, 14);
       ctx.fillStyle = PALETTE.vermilionLight;
       ctx.fillRect(px + 5, py + 3, 6, 3);

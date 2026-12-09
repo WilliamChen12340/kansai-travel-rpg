@@ -99,7 +99,7 @@ The sprite loader (`src/assets/asepriteLoader.ts`) resolves tags in this order:
 Use these core hex colors in Aseprite to maintain consistent retro handheld contrast:
 
 - **UI Cream Fill**: `#f8f8f0`
-- **Crystal Blue (Light / Mid / Deep)**: `#98e0f8` / `#48a8d8` / `#184878`
+- **Accent Blue (Light / Mid / Deep)**: `#98e0f8` / `#48a8d8` / `#184878`
 - **Dark Border Ink**: `#182030`
 - **Vermilion (Light / Mid / Dark)**: `#f86848` / `#d83020` / `#881810`
 - **Grass Green (Light / Mid / Dark)**: `#88c868` / `#489848` / `#286030`

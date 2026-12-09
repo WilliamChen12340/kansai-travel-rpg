@@ -1,15 +1,15 @@
 import type { EndingDefinition, EndingId, GameState } from '../types/game';
 
 export const ENDINGS: Record<EndingId, EndingDefinition> = {
-  kansai_crystal_master: {
-    id: 'kansai_crystal_master',
-    titleZh: '水晶關西大師',
-    titleJa: 'クリスタル関西マスター',
+  kansai_grand_master: {
+    id: 'kansai_grand_master',
+    titleZh: '關西旅人傳說',
+    titleJa: '関西トラベルマスター',
     rank: 'S 級傳說旅人',
     badgeColor: '#48a8d8',
     summary: [
       '你走遍京都與大阪六大名區，集滿珍貴御朱印與極品美食！',
-      '如水晶般剔透的 3 天 2 夜回憶，連車站站務員都向你致敬。',
+      '這趟 3 天 2 夜的精彩回憶，連車站站務員都佩服不已。',
     ],
   },
   shrine_pilgrim: {
@@ -53,7 +53,7 @@ export const ENDINGS: Record<EndingId, EndingDefinition> = {
     badgeColor: '#687890',
     summary: [
       '不趕行程、隨興漫步在京都町家與大阪霓虹之間，這也是最棒的旅行。',
-      '期待下一次再帶著水晶般的心情踏上關西！',
+      '期待下一次再帶著滿滿的好心情重返關西！',
     ],
   },
 };
@@ -67,7 +67,7 @@ export function evaluateEnding(state: GameState): EndingDefinition {
   const visitedCount = state.visitedDistricts.length;
 
   if (goshuinCount >= 5 && gourmetCount >= 6 && visitedCount >= 6) {
-    return ENDINGS.kansai_crystal_master;
+    return ENDINGS.kansai_grand_master;
   }
   if (goshuinCount >= 4 && goshuinCount >= gourmetCount) {
     return ENDINGS.shrine_pilgrim;

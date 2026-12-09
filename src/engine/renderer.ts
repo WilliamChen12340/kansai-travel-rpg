@@ -56,7 +56,7 @@ const FONT_SM = '8px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monosp
 const FONT_MD = '9px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace';
 const FONT_LG = 'bold 11px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", monospace';
 
-export function drawCrystalBox(
+export function drawRetroBox(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -69,8 +69,8 @@ export function drawCrystalBox(
   ctx.fillRect(x + 1, y, w - 2, h);
   ctx.fillRect(x, y + 1, w, h - 2);
 
-  // Inner Crystal ice-blue double border
-  ctx.fillStyle = PALETTE.crystalMid;
+  // Inner blue double border
+  ctx.fillStyle = PALETTE.accentMid;
   ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
 
   // Inner dark hairline
@@ -81,8 +81,8 @@ export function drawCrystalBox(
   ctx.fillStyle = fill;
   ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
 
-  // Corner crystal studs (classic GBC decorative corners)
-  ctx.fillStyle = PALETTE.crystalLight;
+  // Corner pixel studs (classic handheld decorative corners)
+  ctx.fillStyle = PALETTE.accentLight;
   ctx.fillRect(x + 2, y + 2, 2, 2);
   ctx.fillRect(x + w - 4, y + 2, 2, 2);
   ctx.fillRect(x + 2, y + h - 4, 2, 2);
@@ -150,7 +150,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, data: RenderContextDa
 
   // 4. Toast banner (e.g., save confirmation)
   if (data.toastTimer > 0 && data.toastText) {
-    drawCrystalBox(ctx, 28, 22, 184, 20);
+    drawRetroBox(ctx, 28, 22, 184, 20);
     ctx.font = FONT_MD;
     ctx.fillStyle = PALETTE.uiBorderDark;
     ctx.textAlign = 'center';
@@ -164,7 +164,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, data: RenderContextDa
     ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
     if (data.transitionAlpha > 0.5 && data.transitionLabel) {
       ctx.font = FONT_LG;
-      ctx.fillStyle = PALETTE.crystalLight;
+      ctx.fillStyle = PALETTE.accentLight;
       ctx.textAlign = 'center';
       ctx.fillText(data.transitionLabel, SCREEN_WIDTH / 2, 74);
       ctx.textAlign = 'left';
@@ -173,7 +173,7 @@ export function renderFrame(ctx: CanvasRenderingContext2D, data: RenderContextDa
 }
 
 function renderTitleScreen(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
-  // Crystal night-to-dawn sky gradient
+  // Night-to-dawn sky gradient
   const grad = ctx.createLinearGradient(0, 0, 0, SCREEN_HEIGHT);
   grad.addColorStop(0, '#102848');
   grad.addColorStop(0.55, '#286898');
@@ -181,8 +181,8 @@ function renderTitleScreen(ctx: CanvasRenderingContext2D, data: RenderContextDat
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
-  // Sparkling crystal pixels
-  ctx.fillStyle = PALETTE.crystalLight;
+  // Sparkling starlight pixels
+  ctx.fillStyle = PALETTE.accentLight;
   for (let i = 0; i < 14; i++) {
     const sx = (i * 37 + Math.floor(data.animTick / 8)) % SCREEN_WIDTH;
     const sy = 10 + ((i * 23) % 55);
@@ -209,11 +209,11 @@ function renderTitleScreen(ctx: CanvasRenderingContext2D, data: RenderContextDat
   ctx.fillRect(202, 82, 4, 3);
 
   // Title banner
-  drawCrystalBox(ctx, 22, 16, 196, 52);
+  drawRetroBox(ctx, 22, 16, 196, 52);
   ctx.textAlign = 'center';
   ctx.font = 'bold 14px "Noto Sans TC", "PingFang TC", monospace';
-  ctx.fillStyle = PALETTE.crystalDeep;
-  ctx.fillText('關西水晶紀行', SCREEN_WIDTH / 2, 24);
+  ctx.fillStyle = PALETTE.accentDeep;
+  ctx.fillText('關西旅紀行', SCREEN_WIDTH / 2, 24);
   ctx.font = FONT_SM;
   ctx.fillStyle = PALETTE.vermilionMid;
   ctx.fillText('KYOTO・OSAKA 3天2夜 旅遊RPG', SCREEN_WIDTH / 2, 43);
@@ -222,7 +222,7 @@ function renderTitleScreen(ctx: CanvasRenderingContext2D, data: RenderContextDat
 
   // Menu options
   const menuItems = data.hasSave ? ['繼續旅程（讀取存檔）', '新的旅程（第1天清晨）'] : ['新的旅程（第1天清晨）'];
-  drawCrystalBox(ctx, 48, 84, 144, menuItems.length * 18 + 14);
+  drawRetroBox(ctx, 48, 84, 144, menuItems.length * 18 + 14);
   ctx.textAlign = 'left';
   ctx.font = FONT_MD;
   menuItems.forEach((label, idx) => {
@@ -340,7 +340,7 @@ function renderWorld(ctx: CanvasRenderingContext2D, data: RenderContextData): vo
     }
   }
 
-  // Day/Night Crystal period tint
+  // Day/Night period tint
   if (periodCfg.tintColor !== 'rgba(255, 255, 240, 0.0)') {
     ctx.fillStyle = periodCfg.tintColor;
     ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
@@ -354,12 +354,12 @@ function renderHud(ctx: CanvasRenderingContext2D, data: RenderContextData): void
   // Top bar background
   ctx.fillStyle = 'rgba(24, 32, 48, 0.9)';
   ctx.fillRect(0, 0, SCREEN_WIDTH, 18);
-  ctx.fillStyle = PALETTE.crystalMid;
+  ctx.fillStyle = PALETTE.accentMid;
   ctx.fillRect(0, 17, SCREEN_WIDTH, 1);
 
   // District label (Zh + Ja)
   ctx.font = FONT_SM;
-  ctx.fillStyle = PALETTE.crystalLight;
+  ctx.fillStyle = PALETTE.accentLight;
   ctx.fillText(`${map.shortName}`, 4, 5);
 
   // Day & Period badge
@@ -394,7 +394,7 @@ function renderHud(ctx: CanvasRenderingContext2D, data: RenderContextData): void
     ctx.fillStyle = PALETTE.bgCream;
     ctx.fillText(`${map.nameZh}（${map.nameJa}）`, 4, SCREEN_HEIGHT - 10);
     ctx.textAlign = 'right';
-    ctx.fillStyle = PALETTE.crystalLight;
+    ctx.fillStyle = PALETTE.accentLight;
     ctx.fillText(data.facingEntity ? 'A:對話' : 'START:選單', SCREEN_WIDTH - 4, SCREEN_HEIGHT - 10);
     ctx.textAlign = 'left';
   }
@@ -402,11 +402,11 @@ function renderHud(ctx: CanvasRenderingContext2D, data: RenderContextData): void
 
 function renderDialogue(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
   const boxY = 104;
-  drawCrystalBox(ctx, 4, boxY, SCREEN_WIDTH - 8, 52);
+  drawRetroBox(ctx, 4, boxY, SCREEN_WIDTH - 8, 52);
 
   if (data.dialogueSpeaker) {
     const tagW = Math.min(130, data.dialogueSpeaker.length * 9 + 14);
-    drawCrystalBox(ctx, 8, boxY - 14, tagW, 17, PALETTE.crystalDeep);
+    drawRetroBox(ctx, 8, boxY - 14, tagW, 17, PALETTE.accentDeep);
     ctx.font = FONT_SM;
     ctx.fillStyle = PALETTE.white;
     ctx.fillText(data.dialogueSpeaker, 14, boxY - 9);
@@ -433,7 +433,7 @@ function renderChoices(ctx: CanvasRenderingContext2D, data: RenderContextData): 
   const h = count * 15 + 12;
   const x = SCREEN_WIDTH - w - 6;
   const y = 100 - h;
-  drawCrystalBox(ctx, x, y, w, h);
+  drawRetroBox(ctx, x, y, w, h);
 
   ctx.font = FONT_MD;
   data.choiceItems.forEach((label, idx) => {
@@ -451,7 +451,7 @@ function renderStartMenu(ctx: CanvasRenderingContext2D, data: RenderContextData)
   const h = data.startMenuItems.length * 16 + 14;
   const x = SCREEN_WIDTH - w - 4;
   const y = 22;
-  drawCrystalBox(ctx, x, y, w, h);
+  drawRetroBox(ctx, x, y, w, h);
 
   ctx.font = FONT_MD;
   data.startMenuItems.forEach((item, idx) => {
@@ -465,17 +465,17 @@ function renderStartMenu(ctx: CanvasRenderingContext2D, data: RenderContextData)
 }
 
 function renderTransitMenu(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
-  drawCrystalBox(ctx, 6, 20, SCREEN_WIDTH - 12, 134);
+  drawRetroBox(ctx, 6, 20, SCREEN_WIDTH - 12, 134);
   const curDistrict = DISTRICTS[data.state.districtId];
 
   ctx.font = FONT_MD;
-  ctx.fillStyle = PALETTE.crystalDeep;
+  ctx.fillStyle = PALETTE.accentDeep;
   ctx.fillText(`電車・巴士轉乘（出發：${curDistrict.shortName}）`, 14, 27);
 
   ctx.font = FONT_SM;
   ctx.fillStyle = data.state.hasKansaiPass ? '#287838' : PALETTE.uiBorderMid;
   ctx.fillText(
-    data.state.hasKansaiPass ? '★ 已啟用關西水晶周遊券' : '一般票價（車站窗口可購周遊券）',
+    data.state.hasKansaiPass ? '★ 已啟用關西周遊券' : '一般票價（車站窗口可購周遊券）',
     14,
     39,
   );
@@ -509,7 +509,7 @@ function renderTransitMenu(ctx: CanvasRenderingContext2D, data: RenderContextDat
 }
 
 function renderCompendium(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
-  drawCrystalBox(ctx, 6, 20, SCREEN_WIDTH - 12, 134);
+  drawRetroBox(ctx, 6, 20, SCREEN_WIDTH - 12, 134);
 
   const isGoshuin = data.compendiumTab === 'goshuin';
   const items = isGoshuin ? GOSHUIN_LIST : GOURMET_LIST;
@@ -557,7 +557,7 @@ function renderCompendium(ctx: CanvasRenderingContext2D, data: RenderContextData
     const owned = collectedIds.includes(activeItem.id);
     ctx.font = FONT_SM;
     if (owned) {
-      ctx.fillStyle = PALETTE.crystalDeep;
+      ctx.fillStyle = PALETTE.accentDeep;
       ctx.fillText(`${activeItem.nameJa}`, 14, 113);
       ctx.fillStyle = PALETTE.uiBorderDark;
       const desc = wrapLines(activeItem.description, 25);
@@ -572,10 +572,10 @@ function renderCompendium(ctx: CanvasRenderingContext2D, data: RenderContextData
 
 function renderStatusScreen(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
   const { state } = data;
-  drawCrystalBox(ctx, 10, 22, SCREEN_WIDTH - 20, 130);
+  drawRetroBox(ctx, 10, 22, SCREEN_WIDTH - 20, 130);
 
   ctx.font = FONT_LG;
-  ctx.fillStyle = PALETTE.crystalDeep;
+  ctx.fillStyle = PALETTE.accentDeep;
   ctx.fillText('旅人護照・行程紀錄', 20, 30);
 
   ctx.font = FONT_SM;
@@ -583,7 +583,7 @@ function renderStatusScreen(ctx: CanvasRenderingContext2D, data: RenderContextDa
   const rows = [
     `日程：第 ${state.day} 天 / 3天2夜（${PERIOD_CONFIG[state.period].labelZh}）`,
     `體力：${state.stamina} / ${state.maxStamina}   預算：¥${state.yen.toLocaleString()}`,
-    `周遊券：${state.hasKansaiPass ? '持有（關西水晶周遊券）' : '未購買'}`,
+    `周遊券：${state.hasKansaiPass ? '持有（關西周遊券）' : '未購買'}`,
     `走訪地區：${state.visitedDistricts.length} / 6 區`,
     `御朱印：${state.goshuinIds.length} / ${GOSHUIN_LIST.length}   美食：${state.gourmetIds.length} / ${GOURMET_LIST.length}`,
     `搭乘交通：${state.transitCount} 次   總花費：¥${state.totalSpentYen.toLocaleString()}`,
@@ -604,12 +604,12 @@ function renderEndingScreen(ctx: CanvasRenderingContext2D, data: RenderContextDa
   ctx.fillStyle = '#12223a';
   ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
 
-  drawCrystalBox(ctx, 8, 8, SCREEN_WIDTH - 16, SCREEN_HEIGHT - 16);
+  drawRetroBox(ctx, 8, 8, SCREEN_WIDTH - 16, SCREEN_HEIGHT - 16);
 
   ctx.textAlign = 'center';
   ctx.font = FONT_SM;
   ctx.fillStyle = PALETTE.uiBorderMid;
-  ctx.fillText('✦ 關西水晶紀行 — 3天2夜結算 ✦', SCREEN_WIDTH / 2, 16);
+  ctx.fillText('✦ 關西旅紀行 — 3天2夜結算 ✦', SCREEN_WIDTH / 2, 16);
 
   // Badge
   ctx.fillStyle = ending.badgeColor;
@@ -619,7 +619,7 @@ function renderEndingScreen(ctx: CanvasRenderingContext2D, data: RenderContextDa
   ctx.fillText(ending.titleZh, SCREEN_WIDTH / 2, 33);
 
   ctx.font = FONT_SM;
-  ctx.fillStyle = PALETTE.crystalDeep;
+  ctx.fillStyle = PALETTE.accentDeep;
   ctx.fillText(`${ending.titleJa} ・ ${ending.rank}`, SCREEN_WIDTH / 2, 54);
 
   // Stats

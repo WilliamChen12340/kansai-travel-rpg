@@ -172,7 +172,7 @@ export function applyStaminaAndCheckExhaustion(
 
 export function buyKansaiPass(state: GameState): ActionOutcome {
   if (state.hasKansaiPass) {
-    return { ok: false, state, message: '你已經持有「關西水晶周遊券」了！' };
+    return { ok: false, state, message: '你已經持有「關西周遊券」了！' };
   }
   if (state.yen < KANSAI_PASS_PRICE) {
     return {
@@ -190,7 +190,7 @@ export function buyKansaiPass(state: GameState): ActionOutcome {
   return {
     ok: true,
     state: next,
-    message: '購得「關西水晶周遊券」！京阪本線、大阪 Metro、市巴士全面免費，JR 新快速半價！',
+    message: '購得「關西周遊券」！京阪本線、大阪 Metro、市巴士全面免費，JR 新快速半價！',
   };
 }
 

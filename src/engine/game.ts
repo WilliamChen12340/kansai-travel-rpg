@@ -47,7 +47,7 @@ const ALL_SPRITE_IDS: SpriteId[] = [
 
 const START_MENU_ITEMS = ['交通轉乘', '御朱印圖鑑', '美食圖鑑', '旅人護照', '記錄旅程', '結束行程'];
 
-export class KansaiCrystalGame {
+export class KansaiTravelGame {
   private ctx: CanvasRenderingContext2D;
   private input: InputManager;
   public audio: GbcAudio;
@@ -298,7 +298,7 @@ export class KansaiCrystalGame {
       void this.ensureMapLoaded(this.state.districtId);
       this.syncPlayerPixels();
       this.openDialogue('新幹線車掌', [
-        '歡迎抵達「京都車站（京都駅）」！你的 3 天 2 夜京阪水晶之旅現在開始！',
+        '歡迎抵達「京都車站（京都駅）」！你的 3 天 2 夜京阪之旅現在開始！',
         '手上有日圓預算 ¥30,000 與滿滿體力 100。',
         '向站務員對話可搭電車或巴士移動，按 START 可查閱御朱印與美食圖鑑及存檔喔！',
       ]);
@@ -555,12 +555,12 @@ export class KansaiCrystalGame {
     if (ev === 'pass_counter') {
       if (this.state.hasKansaiPass) {
         this.openDialogue(entity.name, [
-          '你已經持有「關西水晶周遊券」囉！京阪本線、大阪 Metro、京都市巴士全部免費，JR 新快速享半價優惠！',
+          '你已經持有「關西周遊券」囉！京阪本線、大阪 Metro、京都市巴士全部免費，JR 新快速享半價優惠！',
         ]);
       } else {
         this.openChoice(
           entity.name,
-          `要購買「關西水晶周遊券（¥${KANSAI_PASS_PRICE.toLocaleString()}）」嗎？私鐵／地鐵／巴士全程免費，JR半價！`,
+          `要購買「關西周遊券（¥${KANSAI_PASS_PRICE.toLocaleString()}）」嗎？私鐵／地鐵／巴士全程免費，JR半價！`,
           [
             {
               label: `購買（¥${KANSAI_PASS_PRICE.toLocaleString()}）`,
@@ -729,7 +729,7 @@ export class KansaiCrystalGame {
     switch (ev) {
       case 'kyoto_station_intro':
         this.openDialogue(entity.name, [
-          '小秘訣：打算在京都與大阪多跑幾個景點的話，一定要在窗口買「關西水晶周遊券」！',
+          '小秘訣：打算在京都與大阪多跑幾個景點的話，一定要在窗口買「關西周遊券」！',
           '另外清晨的伏見稻荷、黃昏的二年坂、夜晚的道頓堀都有專屬限定對話與氛圍喔！',
         ]);
         break;

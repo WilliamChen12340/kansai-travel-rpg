@@ -5,15 +5,15 @@ import type { TimePeriod } from '../types/game';
  * High-contrast, crisp 4-step shading with ice-blue UI accents.
  */
 export const PALETTE = {
-  // Core UI & Crystal accents
+  // Core UI & blue accents
   bgCream: '#f8f8f0',
   uiFill: '#f8f8f0',
   uiShadow: '#c0d0d8',
   uiBorderDark: '#182030',
   uiBorderMid: '#486888',
-  crystalLight: '#98e0f8',
-  crystalMid: '#48a8d8',
-  crystalDeep: '#184878',
+  accentLight: '#98e0f8',
+  accentMid: '#48a8d8',
+  accentDeep: '#184878',
 
   // Terrain & environment
   ink: '#181820',

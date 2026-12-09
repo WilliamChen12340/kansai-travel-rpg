@@ -1,5 +1,5 @@
 {
-  "name": "kansai-crystal-rpg",
+  "name": "kansai-travel-rpg",
   "version": "1.0.0",
   "private": true,
   "description": "Kyoto-Osaka retro 8-bit pixel-art travel RPG web game (Vite + TypeScript + Canvas 2D)",

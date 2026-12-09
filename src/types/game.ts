@@ -29,7 +29,7 @@ export type SpriteId =
   | 'hotel_clerk';
 
 export type EndingId =
-  | 'kansai_crystal_master'
+  | 'kansai_grand_master'
   | 'shrine_pilgrim'
   | 'kuidaore_gourmet'
   | 'savvy_backpacker'

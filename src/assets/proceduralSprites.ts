@@ -14,7 +14,7 @@ const CHARACTER_COLORS: Record<SpriteId, CharacterColors> = {
   player: {
     hair: '#203048',
     skin: '#f8d8b8',
-    outfit: '#48a8d8', // Crystal blue jacket
+    outfit: '#48a8d8', // Sky blue jacket
     accent: '#f8f8f0',
     hat: '#d83020', // Red travel cap
   },

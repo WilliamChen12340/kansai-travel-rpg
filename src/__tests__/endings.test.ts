@@ -4,14 +4,14 @@ import { evaluateEnding } from '../data/endings';
 import { createInitialState } from '../engine/state';
 
 describe('5 Multiple Endings Evaluation', () => {
-  it('awards kansai_crystal_master when visiting all 6 districts with >=5 goshuin and >=6 gourmet', () => {
+  it('awards kansai_grand_master when visiting all 6 districts with >=5 goshuin and >=6 gourmet', () => {
     const state = {
       ...createInitialState(),
       visitedDistricts: [...DISTRICT_ORDER],
       goshuinIds: ['g1', 'g2', 'g3', 'g4', 'g5'],
       gourmetIds: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6'],
     };
-    expect(evaluateEnding(state).id).toBe('kansai_crystal_master');
+    expect(evaluateEnding(state).id).toBe('kansai_grand_master');
   });
 
   it('awards shrine_pilgrim when collecting >=4 goshuin as primary focus', () => {
