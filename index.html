@@ -56,6 +56,7 @@
           <button type="button" class="pill-btn" data-btn="start" aria-label="START 選單">START 選單</button>
           <button type="button" class="pill-btn pill-accent" id="btn-advisor" aria-label="AI 導遊建議">🧭 AI 導遊</button>
           <button type="button" class="pill-btn pill-accent" id="btn-export" aria-label="匯出行程表">📋 匯出行程表</button>
+          <button type="button" class="pill-btn" id="btn-gemini-settings" aria-label="Gemini API 設定">⚙️ Gemini</button>
           <button type="button" class="pill-btn" id="btn-mute" aria-label="音效開關">🔊 音效</button>
         </section>
 
@@ -78,6 +79,38 @@
         <div class="modal-actions">
           <button type="button" class="pill-btn pill-accent" id="btn-copy-itinerary">📄 一鍵複製</button>
           <button type="button" class="pill-btn" id="btn-download-itinerary">⬇️ 下載 .md</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gemini-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gemini-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="gemini-modal-title">✦ Gemini API 設定</h2>
+          <button type="button" class="modal-close" id="btn-close-gemini" aria-label="關閉">✕</button>
+        </div>
+        <p class="modal-note">
+          輸入你自己的 Google AI Studio Gemini API Key（僅儲存在本機瀏覽器 <code>localStorage</code>，不會上傳至任何第三方伺服器），即可啟用即時動態 AI 導遊！未填寫時會自動使用內建本地規則模式。
+        </p>
+        <label class="modal-field">
+          <span>Gemini API Key</span>
+          <input type="password" id="gemini-api-key" class="modal-input" placeholder="AIza..." autocomplete="off" />
+        </label>
+        <label class="modal-field">
+          <span>模型（Model）</span>
+          <select id="gemini-model" class="modal-input">
+            <option value="gemini-2.5-flash">gemini-2.5-flash（推薦・快速）</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro（深度規劃）</option>
+          </select>
+        </label>
+        <label class="modal-field">
+          <span>自訂 Proxy URL（選填，進階公開部署用）</span>
+          <input type="url" id="gemini-proxy-url" class="modal-input" placeholder="https://your-worker.workers.dev/gemini" autocomplete="off" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="pill-btn" id="btn-clear-gemini">清除設定</button>
+          <button type="button" class="pill-btn pill-accent" id="btn-save-gemini">💾 儲存並啟用</button>
         </div>
       </div>
     </div>

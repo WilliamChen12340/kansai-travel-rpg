@@ -30,6 +30,11 @@ import {
   SEASON_ORDER,
   STYLE_ORDER,
 } from './advisor';
+import {
+  fetchSmartRecommendations,
+  isGeminiConfigured,
+  loadGeminiConfig,
+} from './geminiAdvisor';
 import { formatItineraryMarkdown } from './itineraryExport';
 import type {
   AdvisorOption,
@@ -99,6 +104,9 @@ export class KansaiTravelGame {
   private setupSeasonIdx = 0;
   private advisorOptions: AdvisorOption[] = [];
   private advisorCursor = 0;
+  private advisorLoading = false;
+  private advisorSource: 'gemini' | 'local' = 'local';
+  private advisorReqSeq = 0;
   private onExportItinerary: ((markdown: string) => void) | null = null;
   private dialogueSpeaker = '';
   private dialogueLines: string[] = [];
@@ -293,9 +301,34 @@ export class KansaiTravelGame {
       return;
     }
     this.audio.confirm();
-    this.advisorOptions = generateContextualRecommendations(this.state);
     this.advisorCursor = 0;
     this.mode = 'advisor_menu';
+
+    const cfg = loadGeminiConfig();
+    if (!isGeminiConfigured(cfg)) {
+      this.advisorLoading = false;
+      this.advisorSource = 'local';
+      this.advisorOptions = generateContextualRecommendations(this.state);
+      return;
+    }
+
+    const reqId = ++this.advisorReqSeq;
+    this.advisorLoading = true;
+    this.advisorSource = 'gemini';
+    this.advisorOptions = [];
+
+    void fetchSmartRecommendations(this.state, cfg).then((res) => {
+      if (reqId !== this.advisorReqSeq) return;
+      this.advisorLoading = false;
+      this.advisorOptions = res.options;
+      this.advisorSource = res.source;
+      this.advisorCursor = 0;
+      if (res.source === 'gemini') {
+        this.audio.blip();
+      } else if (res.errorMessage) {
+        this.showToast(`Gemini 連線失敗(${res.errorMessage})，已切換本地模式`);
+      }
+    });
   }
 
   public getItineraryMarkdown(): string {
@@ -587,6 +620,15 @@ export class KansaiTravelGame {
   }
 
   private updateAdvisorMenu(): void {
+    if (this.input.consumePress('b') || this.input.consumePress('start')) {
+      this.audio.cancel();
+      this.advisorReqSeq++;
+      this.advisorLoading = false;
+      this.mode = 'explore';
+      return;
+    }
+    if (this.advisorLoading) return;
+
     const opts = this.advisorOptions;
     if (opts.length === 0) {
       this.mode = 'explore';
@@ -598,9 +640,6 @@ export class KansaiTravelGame {
     } else if (this.input.consumePress('down')) {
       this.advisorCursor = (this.advisorCursor + 1) % opts.length;
       this.audio.blip();
-    } else if (this.input.consumePress('b') || this.input.consumePress('start')) {
-      this.audio.cancel();
-      this.mode = 'explore';
     } else if (this.input.consumePress('a')) {
       this.audio.confirm();
       const chosen = opts[this.advisorCursor];
@@ -1001,6 +1040,8 @@ export class KansaiTravelGame {
       setupSeason: SEASON_ORDER[this.setupSeasonIdx],
       advisorOptions: this.advisorOptions,
       advisorCursor: this.advisorCursor,
+      advisorLoading: this.advisorLoading,
+      advisorSource: this.advisorSource,
       dialogueSpeaker: this.dialogueSpeaker,
       dialogueLines: this.dialogueLines,
       dialogueIndex: this.dialogueIndex,

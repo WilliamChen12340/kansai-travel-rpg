@@ -49,6 +49,8 @@ export interface RenderContextData {
   setupSeason: TravelSeason;
   advisorOptions: AdvisorOption[];
   advisorCursor: number;
+  advisorLoading: boolean;
+  advisorSource: 'gemini' | 'local';
   dialogueSpeaker: string;
   dialogueLines: string[];
   dialogueIndex: number;
@@ -739,8 +741,13 @@ function renderAdvisorMenu(ctx: CanvasRenderingContext2D, data: RenderContextDat
   const preset = COMPANION_PRESETS[data.state.profile.companion];
 
   ctx.font = FONT_MD;
-  ctx.fillStyle = PALETTE.accentDeep;
-  ctx.fillText('AI 導遊動態建議（依當下情境）', 14, 26);
+  ctx.fillStyle = data.advisorSource === 'gemini' ? '#1870a8' : PALETTE.accentDeep;
+  const headerText = data.advisorLoading
+    ? '✦ Gemini AI 分析中...'
+    : data.advisorSource === 'gemini'
+      ? '✦ Gemini AI 動態建議'
+      : '⚙ AI 導遊建議（本地模式）';
+  ctx.fillText(headerText, 14, 26);
 
   ctx.font = FONT_SM;
   ctx.fillStyle = PALETTE.uiBorderMid;
@@ -749,6 +756,18 @@ function renderAdvisorMenu(ctx: CanvasRenderingContext2D, data: RenderContextDat
     14,
     38,
   );
+
+  if (data.advisorLoading) {
+    const dots = '.'.repeat((Math.floor(data.animTick / 15) % 3) + 1);
+    ctx.font = FONT_MD;
+    ctx.fillStyle = PALETTE.accentDeep;
+    ctx.fillText(`正在連線 Gemini 規劃選項${dots}`, 20, 74);
+    ctx.font = FONT_SM;
+    ctx.fillStyle = PALETTE.uiBorderMid;
+    ctx.fillText('依據你的體力、預算與目前時段計算中', 20, 92);
+    ctx.fillText('B:返回', 14, 141);
+    return;
+  }
 
   data.advisorOptions.forEach((opt, idx) => {
     const ry = 51 + idx * 17;

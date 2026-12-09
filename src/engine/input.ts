@@ -31,6 +31,10 @@ export class InputManager {
 
   private bindKeyboard(): void {
     window.addEventListener('keydown', (e) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+        return;
+      }
       const btn = KEY_MAP[e.code];
       if (!btn) return;
       e.preventDefault();

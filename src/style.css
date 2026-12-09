@@ -347,6 +347,33 @@ body {
   gap: 10px;
 }
 
+.modal-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b7cde2;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #dceeff;
+}
+
+.modal-input {
+  width: 100%;
+  background: #0e1622;
+  color: #eef6ff;
+  border: 1px solid #355070;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
 .keyboard-hint {
   display: flex;
   flex-wrap: wrap;
