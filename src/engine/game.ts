@@ -241,9 +241,9 @@ export class KansaiTravelGame {
     this.animTick++;
     if (this.toastTimer > 0) this.toastTimer--;
 
-    if (this.mode === 'transition') {
+    if (this.transitionDir !== 'none') {
       this.updateTransition();
-      return;
+      if (this.mode === 'transition') return;
     }
 
     switch (this.mode) {

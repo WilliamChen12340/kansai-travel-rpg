@@ -47,6 +47,7 @@ refreshGeminiBadge();
 const advisorBtn = document.getElementById('btn-advisor');
 if (advisorBtn) {
   advisorBtn.addEventListener('click', () => {
+    advisorBtn.blur();
     game.openAdvisor();
   });
 }
@@ -54,6 +55,7 @@ if (advisorBtn) {
 const exportBtn = document.getElementById('btn-export');
 if (exportBtn) {
   exportBtn.addEventListener('click', () => {
+    exportBtn.blur();
     game.triggerExportItinerary();
   });
 }
@@ -61,6 +63,7 @@ if (exportBtn) {
 const muteBtn = document.getElementById('btn-mute');
 if (muteBtn) {
   muteBtn.addEventListener('click', () => {
+    muteBtn.blur();
     const muted = game.audio.toggleMute();
     muteBtn.textContent = muted ? '🔇 靜音' : '🔊 音效';
   });

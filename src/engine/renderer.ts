@@ -382,28 +382,28 @@ function renderHud(ctx: CanvasRenderingContext2D, data: RenderContextData): void
   ctx.fillStyle = PALETTE.accentMid;
   ctx.fillRect(0, 17, SCREEN_WIDTH, 1);
 
-  // District label (Zh + Ja)
+  // District label (high-contrast white)
   ctx.font = FONT_SM;
-  ctx.fillStyle = PALETTE.accentLight;
+  ctx.fillStyle = PALETTE.white;
   ctx.fillText(`${map.shortName}`, 4, 5);
 
   // Day & Period badge
   ctx.fillStyle = periodCfg.badgeBg;
-  ctx.fillRect(46, 3, 58, 11);
+  ctx.fillRect(42, 3, 66, 11);
   ctx.fillStyle = periodCfg.badgeText;
-  ctx.fillText(`D${state.day} ${periodCfg.labelZh} ${formatClock(state.period, state.periodMinutesLeft)}`, 48, 5);
+  ctx.fillText(`D${state.day} ${periodCfg.labelZh} ${formatClock(state.period, state.periodMinutesLeft)}`, 44, 5);
 
-  // Stamina bar (GBC HP style)
+  // Stamina bar (retro HP style)
   ctx.fillStyle = PALETTE.white;
-  ctx.fillText('體', 108, 5);
+  ctx.fillText('體', 112, 5);
   ctx.fillStyle = PALETTE.ink;
-  ctx.fillRect(118, 5, 42, 7);
+  ctx.fillRect(122, 5, 36, 7);
   ctx.fillStyle = '#384458';
-  ctx.fillRect(119, 6, 40, 5);
+  ctx.fillRect(123, 6, 34, 5);
   const ratio = state.stamina / state.maxStamina;
-  const barW = Math.round(40 * ratio);
+  const barW = Math.round(34 * ratio);
   ctx.fillStyle = ratio > 0.5 ? '#48d068' : ratio > 0.25 ? '#f0c030' : '#e83838';
-  ctx.fillRect(119, 6, barW, 5);
+  ctx.fillRect(123, 6, barW, 5);
 
   // Yen budget
   ctx.fillStyle = PALETTE.goldLight;
