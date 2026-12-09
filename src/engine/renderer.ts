@@ -11,15 +11,24 @@ import { GOSHUIN_LIST, GOURMET_LIST } from '../data/compendium';
 import { DISTRICTS } from '../data/districts';
 import { ENDINGS } from '../data/endings';
 import { getEffectiveFare } from '../data/transit';
+import {
+  COMPANION_PRESETS,
+  SEASON_LABELS,
+  STYLE_LABELS,
+} from './advisor';
 import { formatClock } from './state';
 import {
   TILE,
+  type AdvisorOption,
+  type CompanionType,
   type DistrictEntity,
   type DistrictMeta,
   type GameMode,
   type GameState,
   type SpriteId,
   type TransitRoute,
+  type TravelSeason,
+  type TravelStyle,
 } from '../types/game';
 
 export interface RenderContextData {
@@ -34,6 +43,12 @@ export interface RenderContextData {
   walkFrame: number;
   titleCursor: number;
   hasSave: boolean;
+  setupCursor: number;
+  setupCompanion: CompanionType;
+  setupStyle: TravelStyle;
+  setupSeason: TravelSeason;
+  advisorOptions: AdvisorOption[];
+  advisorCursor: number;
   dialogueSpeaker: string;
   dialogueLines: string[];
   dialogueIndex: number;
@@ -117,6 +132,11 @@ export function renderFrame(ctx: CanvasRenderingContext2D, data: RenderContextDa
     return;
   }
 
+  if (data.mode === 'setup') {
+    renderSetupScreen(ctx, data);
+    return;
+  }
+
   if (data.mode === 'ending') {
     renderEndingScreen(ctx, data);
     return;
@@ -140,6 +160,9 @@ export function renderFrame(ctx: CanvasRenderingContext2D, data: RenderContextDa
   }
   if (data.mode === 'transit_menu') {
     renderTransitMenu(ctx, data);
+  }
+  if (data.mode === 'advisor_menu') {
+    renderAdvisorMenu(ctx, data);
   }
   if (data.mode === 'compendium') {
     renderCompendium(ctx, data);
@@ -447,15 +470,15 @@ function renderChoices(ctx: CanvasRenderingContext2D, data: RenderContextData): 
 }
 
 function renderStartMenu(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
-  const w = 96;
-  const h = data.startMenuItems.length * 16 + 14;
+  const w = 100;
+  const h = data.startMenuItems.length * 14 + 12;
   const x = SCREEN_WIDTH - w - 4;
-  const y = 22;
+  const y = 20;
   drawRetroBox(ctx, x, y, w, h);
 
   ctx.font = FONT_MD;
   data.startMenuItems.forEach((item, idx) => {
-    const ry = y + 8 + idx * 16;
+    const ry = y + 7 + idx * 14;
     ctx.fillStyle = idx === data.startMenuCursor ? PALETTE.vermilionMid : PALETTE.uiBorderDark;
     if (idx === data.startMenuCursor) {
       ctx.fillText('▶', x + 7, ry);
@@ -650,7 +673,115 @@ function renderEndingScreen(ctx: CanvasRenderingContext2D, data: RenderContextDa
   if (Math.floor(data.animTick / 25) % 2 === 0) {
     ctx.textAlign = 'center';
     ctx.fillStyle = PALETTE.vermilionMid;
-    ctx.fillText('按 A / Enter 重新開始新旅程', SCREEN_WIDTH / 2, 140);
+    ctx.fillText('A:新旅程  START/下方鈕:匯出行程表', SCREEN_WIDTH / 2, 140);
     ctx.textAlign = 'left';
   }
 }
+
+function renderSetupScreen(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
+  ctx.fillStyle = '#142640';
+  ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+
+  drawRetroBox(ctx, 8, 6, SCREEN_WIDTH - 16, SCREEN_HEIGHT - 12);
+
+  ctx.textAlign = 'center';
+  ctx.font = FONT_LG;
+  ctx.fillStyle = PALETTE.accentDeep;
+  ctx.fillText('旅人建角・行程預演設定', SCREEN_WIDTH / 2, 13);
+  ctx.font = FONT_SM;
+  ctx.fillStyle = PALETTE.uiBorderMid;
+  ctx.fillText('▲▼選擇項目  ◀▶切換條件', SCREEN_WIDTH / 2, 27);
+  ctx.textAlign = 'left';
+
+  const preset = COMPANION_PRESETS[data.setupCompanion];
+  const rows = [
+    { label: '同行對象', value: `◀ ${preset.labelZh} ▶` },
+    { label: '旅遊風格', value: `◀ ${STYLE_LABELS[data.setupStyle]} ▶` },
+    { label: '出發季節', value: `◀ ${SEASON_LABELS[data.setupSeason]} ▶` },
+    { label: '開始預演', value: '★ 出發前往京都車站！' },
+  ];
+
+  rows.forEach((row, idx) => {
+    const ry = 41 + idx * 17;
+    const selected = idx === data.setupCursor;
+    if (selected) {
+      ctx.fillStyle = '#dff2fb';
+      ctx.fillRect(14, ry - 2, SCREEN_WIDTH - 28, 15);
+    }
+    ctx.font = FONT_MD;
+    ctx.fillStyle = selected ? PALETTE.vermilionMid : PALETTE.uiBorderDark;
+    ctx.fillText(selected ? '▶' : ' ', 16, ry);
+    ctx.fillText(row.label, 26, ry);
+    ctx.fillStyle = idx === 3 ? '#287838' : PALETTE.accentDeep;
+    ctx.fillText(row.value, 82, ry);
+  });
+
+  // Live stat preview box
+  ctx.fillStyle = PALETTE.uiShadow;
+  ctx.fillRect(14, 111, SCREEN_WIDTH - 28, 1);
+
+  ctx.font = FONT_SM;
+  ctx.fillStyle = PALETTE.uiBorderDark;
+  ctx.fillText(
+    `初始體力上限: ${preset.maxStamina}   初始預算: ¥${preset.initialYen.toLocaleString()}`,
+    16,
+    116,
+  );
+  ctx.fillStyle = PALETTE.uiBorderMid;
+  const tipLines = wrapLines(preset.tip, 25);
+  tipLines.slice(0, 2).forEach((line, i) => {
+    ctx.fillText(line, 16, 128 + i * 10);
+  });
+}
+
+function renderAdvisorMenu(ctx: CanvasRenderingContext2D, data: RenderContextData): void {
+  drawRetroBox(ctx, 6, 20, SCREEN_WIDTH - 12, 134);
+  const preset = COMPANION_PRESETS[data.state.profile.companion];
+
+  ctx.font = FONT_MD;
+  ctx.fillStyle = PALETTE.accentDeep;
+  ctx.fillText('AI 導遊動態建議（依當下情境）', 14, 26);
+
+  ctx.font = FONT_SM;
+  ctx.fillStyle = PALETTE.uiBorderMid;
+  ctx.fillText(
+    `${preset.labelZh}｜${STYLE_LABELS[data.state.profile.style]}｜體 ${data.state.stamina}/${data.state.maxStamina}`,
+    14,
+    38,
+  );
+
+  data.advisorOptions.forEach((opt, idx) => {
+    const ry = 51 + idx * 17;
+    const selected = idx === data.advisorCursor;
+    if (selected) {
+      ctx.fillStyle = '#dff2fb';
+      ctx.fillRect(11, ry - 2, SCREEN_WIDTH - 22, 15);
+    }
+    ctx.font = FONT_SM;
+    ctx.fillStyle = selected ? PALETTE.vermilionMid : PALETTE.uiBorderDark;
+    ctx.fillText(selected ? '▶' : ' ', 13, ry);
+    ctx.fillStyle = opt.tag === '警告' ? PALETTE.vermilionMid : PALETTE.accentDeep;
+    ctx.fillText(`[${opt.tag}]`, 22, ry);
+    ctx.fillStyle = PALETTE.uiBorderDark;
+    ctx.fillText(opt.label, 52, ry);
+  });
+
+  // Reason box for highlighted recommendation
+  ctx.fillStyle = PALETTE.uiShadow;
+  ctx.fillRect(12, 105, SCREEN_WIDTH - 24, 1);
+
+  const activeOpt = data.advisorOptions[data.advisorCursor];
+  if (activeOpt) {
+    ctx.font = FONT_SM;
+    ctx.fillStyle = PALETTE.uiBorderDark;
+    const wrapped = wrapLines(activeOpt.reason, 25);
+    wrapped.slice(0, 3).forEach((line, i) => {
+      ctx.fillText(line, 14, 110 + i * 10);
+    });
+  }
+
+  ctx.font = FONT_SM;
+  ctx.fillStyle = PALETTE.uiBorderMid;
+  ctx.fillText('A:執行建議  B:返回', 14, 141);
+}
+

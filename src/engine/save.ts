@@ -1,4 +1,5 @@
-import { SAVE_VERSION } from './state';
+import { buildTravelerProfile } from './advisor';
+import { INITIAL_YEN, SAVE_VERSION } from './state';
 import type { GameState } from '../types/game';
 
 export const SAVE_STORAGE_KEY = 'kansai_travel_rpg_save_v1';
@@ -61,7 +62,15 @@ export function loadGame(storage: StorageLike | null = getDefaultStorage()): Gam
     ) {
       return null;
     }
-    return parsed as GameState;
+    return {
+      ...(parsed as GameState),
+      profile: parsed.profile ?? buildTravelerProfile(),
+      initialYen: typeof parsed.initialYen === 'number' ? parsed.initialYen : INITIAL_YEN,
+      itinerary: Array.isArray(parsed.itinerary) ? parsed.itinerary : [],
+      regularTransitFareTotal:
+        typeof parsed.regularTransitFareTotal === 'number' ? parsed.regularTransitFareTotal : 0,
+      exhaustionCount: typeof parsed.exhaustionCount === 'number' ? parsed.exhaustionCount : 0,
+    };
   } catch {
     return null;
   }

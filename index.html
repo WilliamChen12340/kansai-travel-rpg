@@ -54,6 +54,8 @@
 
         <section class="gbc-meta-controls" aria-label="系統按鍵">
           <button type="button" class="pill-btn" data-btn="start" aria-label="START 選單">START 選單</button>
+          <button type="button" class="pill-btn pill-accent" id="btn-advisor" aria-label="AI 導遊建議">🧭 AI 導遊</button>
+          <button type="button" class="pill-btn pill-accent" id="btn-export" aria-label="匯出行程表">📋 匯出行程表</button>
           <button type="button" class="pill-btn" id="btn-mute" aria-label="音效開關">🔊 音效</button>
         </section>
 
@@ -64,6 +66,20 @@
           <span>M / Shift：START</span>
         </footer>
       </main>
+    </div>
+
+    <div id="itinerary-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="modal-title">📋 京阪 3 天 2 夜實戰行程表</h2>
+          <button type="button" class="modal-close" id="btn-close-modal" aria-label="關閉">✕</button>
+        </div>
+        <textarea id="itinerary-output" class="modal-textarea" readonly></textarea>
+        <div class="modal-actions">
+          <button type="button" class="pill-btn pill-accent" id="btn-copy-itinerary">📄 一鍵複製</button>
+          <button type="button" class="pill-btn" id="btn-download-itinerary">⬇️ 下載 .md</button>
+        </div>
+      </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

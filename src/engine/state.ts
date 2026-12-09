@@ -7,9 +7,12 @@ import type {
   DistrictId,
   EndingDefinition,
   GameState,
+  ItineraryLogEntry,
   TimePeriod,
   TransitRoute,
+  TravelerProfile,
 } from '../types/game';
+import { buildTravelerProfile, COMPANION_PRESETS } from './advisor';
 
 export const SAVE_VERSION = 1;
 export const INITIAL_YEN = 30000;
@@ -18,16 +21,20 @@ export const MAX_DAYS = 3;
 export const HOTEL_REST_YEN = 3500;
 export const EXHAUSTION_TAXI_YEN = 1500;
 
-export function createInitialState(): GameState {
+export function createInitialState(profile?: TravelerProfile): GameState {
+  const activeProfile = profile ?? buildTravelerProfile('solo', 'balanced', 'regular');
+  const preset = COMPANION_PRESETS[activeProfile.companion];
   const startDistrict = DISTRICTS.kyoto_station;
   return {
     version: SAVE_VERSION,
+    profile: activeProfile,
     day: 1,
     period: 'dawn',
     periodMinutesLeft: PERIOD_CONFIG.dawn.budgetMinutes,
-    stamina: MAX_STAMINA,
-    maxStamina: MAX_STAMINA,
-    yen: INITIAL_YEN,
+    stamina: preset.maxStamina,
+    maxStamina: preset.maxStamina,
+    initialYen: preset.initialYen,
+    yen: preset.initialYen,
     hasKansaiPass: false,
     districtId: 'kyoto_station',
     player: {
@@ -39,7 +46,10 @@ export function createInitialState(): GameState {
     goshuinIds: [],
     gourmetIds: [],
     completedEvents: [],
+    itinerary: [],
     transitCount: 0,
+    regularTransitFareTotal: 0,
+    exhaustionCount: 0,
     totalSpentYen: 0,
     stepsTaken: 0,
     endingId: null,
@@ -57,6 +67,22 @@ export function formatClock(period: TimePeriod, minutesLeft: number): string {
   const hh = Math.floor(totalMins / 60) % 24;
   const mm = totalMins % 60;
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+export function appendItineraryEntry(
+  state: GameState,
+  entry: Omit<ItineraryLogEntry, 'day' | 'period' | 'clock'>,
+): GameState {
+  const log: ItineraryLogEntry = {
+    day: state.day,
+    period: state.period,
+    clock: formatClock(state.period, state.periodMinutesLeft),
+    ...entry,
+  };
+  return {
+    ...state,
+    itinerary: [...state.itinerary, log],
+  };
 }
 
 export interface TimeAdvanceResult {
@@ -144,7 +170,8 @@ export function applyStaminaAndCheckExhaustion(
   state: GameState,
   delta: number,
 ): { state: GameState; exhausted: boolean; tripEnded: boolean; ending?: EndingDefinition } {
-  const nextStamina = clampStamina(state.stamina + delta, state.maxStamina);
+  const scaledDelta = delta < 0 ? Math.round(delta * (state.profile?.staminaMultiplier ?? 1)) : delta;
+  const nextStamina = clampStamina(state.stamina + scaledDelta, state.maxStamina);
   if (nextStamina > 0) {
     return {
       state: { ...state, stamina: nextStamina },
@@ -157,9 +184,10 @@ export function applyStaminaAndCheckExhaustion(
   const taxiFee = Math.min(state.yen, EXHAUSTION_TAXI_YEN);
   const tiredState: GameState = {
     ...state,
-    stamina: 50,
+    stamina: Math.round(state.maxStamina * 0.5),
     yen: state.yen - taxiFee,
     totalSpentYen: state.totalSpentYen + taxiFee,
+    exhaustionCount: state.exhaustionCount + 1,
   };
   const adv = advanceTime(tiredState, tiredState.periodMinutesLeft);
   return {
@@ -212,8 +240,17 @@ export function travelByRoute(state: GameState, route: TransitRoute): ActionOutc
     ? state.visitedDistricts
     : [...state.visitedDistricts, route.to];
 
+  const loggedState = appendItineraryEntry(state, {
+    districtId: route.to,
+    category: 'transit',
+    title: `搭乘 ${route.lineNameZh} 前往 ${dest.nameZh}（${dest.nameJa}）`,
+    costYen: fare,
+    durationMinutes: route.durationMinutes,
+    mapsQuery: dest.nameJa,
+  });
+
   const movedState: GameState = {
-    ...state,
+    ...loggedState,
     yen: state.yen - fare,
     totalSpentYen: state.totalSpentYen + fare,
     districtId: route.to,
@@ -224,6 +261,7 @@ export function travelByRoute(state: GameState, route: TransitRoute): ActionOutc
     },
     visitedDistricts,
     transitCount: state.transitCount + 1,
+    regularTransitFareTotal: state.regularTransitFareTotal + route.fareYen,
   };
 
   const staminaRes = applyStaminaAndCheckExhaustion(movedState, -route.staminaCost);
@@ -277,8 +315,17 @@ export function collectGoshuin(state: GameState, goshuinId: string): ActionOutco
     };
   }
 
+  const loggedState = appendItineraryEntry(state, {
+    districtId: entry.districtId,
+    category: 'shrine',
+    title: `參拜 ${entry.nameZh}（請領御朱印）`,
+    costYen: entry.offeringYen,
+    durationMinutes: 40,
+    mapsQuery: entry.nameJa,
+  });
+
   const nextBase: GameState = {
-    ...state,
+    ...loggedState,
     yen: state.yen - entry.offeringYen,
     totalSpentYen: state.totalSpentYen + entry.offeringYen,
     goshuinIds: [...state.goshuinIds, entry.id],
@@ -328,8 +375,17 @@ export function tasteGourmet(state: GameState, gourmetId: string): ActionOutcome
   }
 
   const isNew = !state.gourmetIds.includes(entry.id);
+  const loggedState = appendItineraryEntry(state, {
+    districtId: entry.districtId,
+    category: 'gourmet',
+    title: `品嚐 ${entry.nameZh}`,
+    costYen: entry.priceYen,
+    durationMinutes: 35,
+    mapsQuery: `${DISTRICTS[entry.districtId].nameJa} ${entry.nameJa}`,
+  });
+
   const nextBase: GameState = {
-    ...state,
+    ...loggedState,
     yen: state.yen - entry.priceYen,
     totalSpentYen: state.totalSpentYen + entry.priceYen,
     stamina: clampStamina(state.stamina + entry.staminaRestore, state.maxStamina),
@@ -348,13 +404,22 @@ export function tasteGourmet(state: GameState, gourmetId: string): ActionOutcome
 
 /**
  * Rests overnight at a hotel/ryokan (Day 1 or Day 2) to jump to next morning's dawn
- * with full 100 stamina, or concludes the trip on Day 3 night.
+ * with full stamina, or concludes the trip on Day 3 night.
  */
 export function restAtHotel(state: GameState, freeQuickRest = false): ActionOutcome {
+  const district = DISTRICTS[state.districtId];
   if (freeQuickRest) {
+    const logged = appendItineraryEntry(state, {
+      districtId: state.districtId,
+      category: 'hotel',
+      title: `在 ${district.nameZh} 旅館大廳小憩`,
+      costYen: 0,
+      durationMinutes: 60,
+      mapsQuery: `${district.nameJa} ホテル`,
+    });
     const adv = advanceTime(
       {
-        ...state,
+        ...logged,
         stamina: clampStamina(state.stamina + 25, state.maxStamina),
       },
       60,
@@ -380,9 +445,18 @@ export function restAtHotel(state: GameState, freeQuickRest = false): ActionOutc
   }
 
   const cost = Math.min(state.yen, HOTEL_REST_YEN);
+  const logged = appendItineraryEntry(state, {
+    districtId: state.districtId,
+    category: 'hotel',
+    title: `入住 ${district.nameZh} 周邊旅館過夜`,
+    costYen: cost,
+    durationMinutes: 0,
+    mapsQuery: `${district.nameJa} ホテル`,
+  });
+
   const nextDay = state.day + 1;
   const next: GameState = {
-    ...state,
+    ...logged,
     day: nextDay,
     period: 'dawn',
     periodMinutesLeft: PERIOD_CONFIG.dawn.budgetMinutes,

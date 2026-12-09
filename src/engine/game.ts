@@ -22,7 +22,18 @@ import {
   tasteGourmet,
   travelByRoute,
 } from './state';
+import {
+  buildTravelerProfile,
+  COMPANION_ORDER,
+  COMPANION_PRESETS,
+  generateContextualRecommendations,
+  SEASON_ORDER,
+  STYLE_ORDER,
+} from './advisor';
+import { formatItineraryMarkdown } from './itineraryExport';
 import type {
+  AdvisorOption,
+  CompanionType,
   DialogueChoice,
   Direction,
   DistrictEntity,
@@ -32,6 +43,8 @@ import type {
   GameState,
   SpriteId,
   TransitRoute,
+  TravelSeason,
+  TravelStyle,
 } from '../types/game';
 
 const ALL_SPRITE_IDS: SpriteId[] = [
@@ -45,7 +58,15 @@ const ALL_SPRITE_IDS: SpriteId[] = [
   'hotel_clerk',
 ];
 
-const START_MENU_ITEMS = ['交通轉乘', '御朱印圖鑑', '美食圖鑑', '旅人護照', '記錄旅程', '結束行程'];
+const START_MENU_ITEMS = [
+  'AI 導遊建議',
+  '交通轉乘',
+  '御朱印圖鑑',
+  '美食圖鑑',
+  '匯出行程表',
+  '記錄旅程',
+  '結束行程',
+];
 
 export class KansaiTravelGame {
   private ctx: CanvasRenderingContext2D;
@@ -72,6 +93,13 @@ export class KansaiTravelGame {
   // UI cursors & overlays
   private titleCursor = 0;
   private hasSave = false;
+  private setupCursor = 0;
+  private setupCompanionIdx = 0;
+  private setupStyleIdx = 0;
+  private setupSeasonIdx = 0;
+  private advisorOptions: AdvisorOption[] = [];
+  private advisorCursor = 0;
+  private onExportItinerary: ((markdown: string) => void) | null = null;
   private dialogueSpeaker = '';
   private dialogueLines: string[] = [];
   private dialogueIndex = 0;
@@ -94,7 +122,8 @@ export class KansaiTravelGame {
 
   private rafId = 0;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, onExportItinerary?: (markdown: string) => void) {
+    this.onExportItinerary = onExportItinerary ?? null;
     const context = canvas.getContext('2d');
     if (!context) {
       throw new Error('Could not initialize 2D canvas context');
@@ -213,6 +242,9 @@ export class KansaiTravelGame {
       case 'title':
         this.updateTitle();
         break;
+      case 'setup':
+        this.updateSetup();
+        break;
       case 'explore':
         this.updateExplore();
         break;
@@ -228,6 +260,9 @@ export class KansaiTravelGame {
       case 'transit_menu':
         this.updateTransitMenu();
         break;
+      case 'advisor_menu':
+        this.updateAdvisorMenu();
+        break;
       case 'compendium':
         this.updateCompendium();
         break;
@@ -238,7 +273,10 @@ export class KansaiTravelGame {
         }
         break;
       case 'ending':
-        if (this.input.consumePress('a') || this.input.consumePress('start')) {
+        if (this.input.consumePress('start')) {
+          this.audio.confirm();
+          this.triggerExportItinerary();
+        } else if (this.input.consumePress('a')) {
           this.audio.confirm();
           this.state = createInitialState();
           this.syncPlayerPixels();
@@ -247,6 +285,29 @@ export class KansaiTravelGame {
           this.mode = 'title';
         }
         break;
+    }
+  }
+
+  public openAdvisor(): void {
+    if (this.mode === 'title' || this.mode === 'setup' || this.mode === 'ending' || this.mode === 'transition') {
+      return;
+    }
+    this.audio.confirm();
+    this.advisorOptions = generateContextualRecommendations(this.state);
+    this.advisorCursor = 0;
+    this.mode = 'advisor_menu';
+  }
+
+  public getItineraryMarkdown(): string {
+    return formatItineraryMarkdown(this.state);
+  }
+
+  public triggerExportItinerary(): void {
+    const md = this.getItineraryMarkdown();
+    if (this.onExportItinerary) {
+      this.onExportItinerary(md);
+    } else {
+      this.showToast('行程表已產生！');
     }
   }
 
@@ -293,15 +354,59 @@ export class KansaiTravelGame {
           return;
         }
       }
-      // New journey
-      this.state = createInitialState();
+      // Open Traveler Setup screen before launching new journey
+      this.setupCursor = 0;
+      this.mode = 'setup';
+    }
+  }
+
+  private updateSetup(): void {
+    if (this.input.consumePress('up')) {
+      this.setupCursor = (this.setupCursor - 1 + 4) % 4;
+      this.audio.blip();
+    } else if (this.input.consumePress('down')) {
+      this.setupCursor = (this.setupCursor + 1) % 4;
+      this.audio.blip();
+    } else if (this.input.consumePress('left')) {
+      this.cycleSetupRow(-1);
+    } else if (this.input.consumePress('right')) {
+      this.cycleSetupRow(1);
+    } else if (this.input.consumePress('b')) {
+      this.audio.cancel();
+      this.mode = 'title';
+    } else if (this.input.consumePress('a') || this.input.consumePress('start')) {
+      if (this.setupCursor < 3) {
+        this.cycleSetupRow(1);
+        return;
+      }
+      this.audio.confirm();
+      const companion: CompanionType = COMPANION_ORDER[this.setupCompanionIdx];
+      const style: TravelStyle = STYLE_ORDER[this.setupStyleIdx];
+      const season: TravelSeason = SEASON_ORDER[this.setupSeasonIdx];
+      const profile = buildTravelerProfile(companion, style, season);
+      const preset = COMPANION_PRESETS[companion];
+
+      this.state = createInitialState(profile);
       void this.ensureMapLoaded(this.state.districtId);
       this.syncPlayerPixels();
-      this.openDialogue('新幹線車掌', [
-        '歡迎抵達「京都車站（京都駅）」！你的 3 天 2 夜京阪之旅現在開始！',
-        '手上有日圓預算 ¥30,000 與滿滿體力 100。',
-        '向站務員對話可搭電車或巴士移動，按 START 可查閱御朱印與美食圖鑑及存檔喔！',
+      this.openDialogue('AI 旅遊導遊', [
+        `歡迎「${preset.labelZh}」抵達京都車站！已為你配置體力上限 ${preset.maxStamina} 與預算 ¥${preset.initialYen.toLocaleString()}。`,
+        '隨時點下方「🧭 AI 導遊」或按 START，即可依當下體力與時段獲得動態推薦選項！',
+        '走完的每個景點與電車都會自動紀錄，隨時可點「📋 匯出行程表」產生真實京阪行程！',
       ]);
+    }
+  }
+
+  private cycleSetupRow(delta: number): void {
+    if (this.setupCursor === 0) {
+      this.setupCompanionIdx = (this.setupCompanionIdx + delta + COMPANION_ORDER.length) % COMPANION_ORDER.length;
+      this.audio.blip();
+    } else if (this.setupCursor === 1) {
+      this.setupStyleIdx = (this.setupStyleIdx + delta + STYLE_ORDER.length) % STYLE_ORDER.length;
+      this.audio.blip();
+    } else if (this.setupCursor === 2) {
+      this.setupSeasonIdx = (this.setupSeasonIdx + delta + SEASON_ORDER.length) % SEASON_ORDER.length;
+      this.audio.blip();
     }
   }
 
@@ -444,7 +549,9 @@ export class KansaiTravelGame {
     } else if (this.input.consumePress('a')) {
       this.audio.confirm();
       const item = START_MENU_ITEMS[this.startMenuCursor];
-      if (item === '交通轉乘') {
+      if (item === 'AI 導遊建議') {
+        this.openAdvisor();
+      } else if (item === '交通轉乘') {
         this.openTransitMenu();
       } else if (item === '御朱印圖鑑') {
         this.compendiumTab = 'goshuin';
@@ -454,8 +561,9 @@ export class KansaiTravelGame {
         this.compendiumTab = 'gourmet';
         this.compendiumCursor = 0;
         this.mode = 'compendium';
-      } else if (item === '旅人護照') {
-        this.mode = 'status';
+      } else if (item === '匯出行程表') {
+        this.mode = 'explore';
+        this.triggerExportItinerary();
       } else if (item === '記錄旅程') {
         const ok = saveGame(this.state);
         this.hasSave = ok || this.hasSave;
@@ -474,6 +582,36 @@ export class KansaiTravelGame {
             },
           },
         ]);
+      }
+    }
+  }
+
+  private updateAdvisorMenu(): void {
+    const opts = this.advisorOptions;
+    if (opts.length === 0) {
+      this.mode = 'explore';
+      return;
+    }
+    if (this.input.consumePress('up')) {
+      this.advisorCursor = (this.advisorCursor - 1 + opts.length) % opts.length;
+      this.audio.blip();
+    } else if (this.input.consumePress('down')) {
+      this.advisorCursor = (this.advisorCursor + 1) % opts.length;
+      this.audio.blip();
+    } else if (this.input.consumePress('b') || this.input.consumePress('start')) {
+      this.audio.cancel();
+      this.mode = 'explore';
+    } else if (this.input.consumePress('a')) {
+      this.audio.confirm();
+      const chosen = opts[this.advisorCursor];
+      if (chosen.actionType === 'open_transit') {
+        this.openTransitMenu();
+        if (chosen.targetDistrictId) {
+          const matchIdx = this.transitRoutes.findIndex((r) => r.to === chosen.targetDistrictId);
+          if (matchIdx >= 0) this.transitCursor = matchIdx;
+        }
+      } else {
+        this.openDialogue('AI 旅遊導遊', [chosen.label, chosen.reason]);
       }
     }
   }
@@ -857,6 +995,12 @@ export class KansaiTravelGame {
       walkFrame: this.walkFrame,
       titleCursor: this.titleCursor,
       hasSave: this.hasSave,
+      setupCursor: this.setupCursor,
+      setupCompanion: COMPANION_ORDER[this.setupCompanionIdx],
+      setupStyle: STYLE_ORDER[this.setupStyleIdx],
+      setupSeason: SEASON_ORDER[this.setupSeasonIdx],
+      advisorOptions: this.advisorOptions,
+      advisorCursor: this.advisorCursor,
       dialogueSpeaker: this.dialogueSpeaker,
       dialogueLines: this.dialogueLines,
       dialogueIndex: this.dialogueIndex,

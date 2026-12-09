@@ -35,12 +35,48 @@ export type EndingId =
   | 'savvy_backpacker'
   | 'relaxed_stroller';
 
+export type CompanionType = 'solo' | 'couple' | 'family' | 'seniors';
+
+export type TravelStyle = 'shrines' | 'gourmet' | 'budget' | 'balanced';
+
+export type TravelSeason = 'spring' | 'autumn' | 'regular';
+
+export interface TravelerProfile {
+  companion: CompanionType;
+  style: TravelStyle;
+  season: TravelSeason;
+  staminaMultiplier: number;
+}
+
+export interface ItineraryLogEntry {
+  day: number;
+  period: TimePeriod;
+  clock: string;
+  districtId: DistrictId;
+  category: 'transit' | 'shrine' | 'gourmet' | 'hotel' | 'spot';
+  title: string;
+  costYen: number;
+  durationMinutes: number;
+  mapsQuery: string;
+}
+
+export interface AdvisorOption {
+  id: string;
+  tag: string;
+  label: string;
+  reason: string;
+  targetDistrictId?: DistrictId;
+  actionType: 'open_transit' | 'buy_pass_tip' | 'rest_tip' | 'explore_here';
+}
+
 export type GameMode =
   | 'title'
+  | 'setup'
   | 'explore'
   | 'dialogue'
   | 'choice'
   | 'transit_menu'
+  | 'advisor_menu'
   | 'start_menu'
   | 'compendium'
   | 'status'
@@ -168,12 +204,14 @@ export interface PlayerPosition {
 
 export interface GameState {
   version: number;
+  profile: TravelerProfile;
   day: number; // 1..3
   period: TimePeriod;
   /** Remaining minutes in current time period */
   periodMinutesLeft: number;
-  stamina: number; // 0..100
+  stamina: number; // 0..maxStamina
   maxStamina: number;
+  initialYen: number;
   yen: number;
   hasKansaiPass: boolean;
   districtId: DistrictId;
@@ -182,7 +220,10 @@ export interface GameState {
   goshuinIds: string[];
   gourmetIds: string[];
   completedEvents: string[];
+  itinerary: ItineraryLogEntry[];
   transitCount: number;
+  regularTransitFareTotal: number;
+  exhaustionCount: number;
   totalSpentYen: number;
   stepsTaken: number;
   endingId: EndingId | null;
